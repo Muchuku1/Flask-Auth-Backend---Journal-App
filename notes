@@ -8,5 +8,7 @@ Flask
 Marshmallow
 
 One to Many relationship - A single user has many journals but each journal entry is related to one user in the users table
+REMEMBER IN THE DB DIAGRAM WE PUT STUDENT_ID INSTEAD OF USER_ID
+
 
 Added sample data
