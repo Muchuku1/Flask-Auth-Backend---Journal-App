@@ -11,4 +11,6 @@ One to Many relationship - A single user has many journals but each journal entr
 REMEMBER IN THE DB DIAGRAM WE PUT STUDENT_ID INSTEAD OF USER_ID
 
 
-Added sample data
+Added sample data for users and journals
+Serialized data in schemas
+started working on resources
