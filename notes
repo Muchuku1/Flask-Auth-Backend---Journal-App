@@ -17,3 +17,7 @@ started working on resources
 
 User endpoints fixed
 Identity Access and Authorization
+Checking if user is logged in
+
+Working on journal endpoints
+Tested get and post

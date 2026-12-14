@@ -6,3 +6,7 @@ class UserSchema(Schema):
     last_name = fields.String(required=True)
     email =  fields.Email(required=True)
     age = fields.Integer()
+
+class JournalSchema(Schema):
+    title = fields.String(required=True)
+    description = fields.String()
