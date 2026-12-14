@@ -1,4 +1,4 @@
-from flask import Flask, make_response,jsonify, request
+from flask import Flask, make_response,jsonify, request, session
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from models import User, db
@@ -8,6 +8,9 @@ from flask_restful import Api, Resource
 app = Flask(__name__)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.sqlite3"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SECRET_KEY"] = "some-super-secret-key"
+
 db.init_app(app)
 
 migrate = Migrate(app, db)
@@ -44,8 +47,44 @@ class Users(Resource):
         return  make_response(jsonify(UserSchema().dump(new_user)), 201)
 
 
+class UserById(Resource):
+    def get(self, id):
+        user = User.query.get(id)
+
+        if not user:
+            return {"error": "No such ID"}, 404
+
+        return UserSchema().dump(user), 200
+
+class Login(Resource):
+    def post(self):
+        data = request.get_json()
+
+        email = data.get("email")
+
+        user = User.query.filter_by(email=email).first()
+
+        if not user:
+            return {"error": "No such user"}, 404
+
+        session.clear()
+        session["user_id"] = user.id
+
+        return {"message":f"Welcome, {user.first_name}"}, 200
+
+
+class Logout(Resource):
+    def delete(self):
+        session.clear()
+
+        return {"message": "Successfully logged out"}
+
+
 api.add_resource(Home, "/", endpoint="/home")
 api.add_resource(Users, "/users", )
+api.add_resource(UserById, "/users/<int:id>")
+api.add_resource(Login, "/login")
+api.add_resource(Logout, "/logout")
 
 if __name__ == "__main__":
     app.run(debug=True, port=5555)
