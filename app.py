@@ -15,7 +15,7 @@ migrate = Migrate(app, db)
 api = Api(app)
 
 class Home(Resource):
-    def get():
+    def get(self):
         return make_response(jsonify({"message": "Welcome to API"}))
 
 
@@ -27,7 +27,7 @@ class Users(Resource):
             return {"message":"No users found"}
 
         result = UserSchema(many=True).dump(users)
-        return make_response(jsonify(result)), 200
+        return make_response(jsonify(result), 200)
 
     def post(self):
         data = request.get_json()
@@ -41,10 +41,11 @@ class Users(Resource):
         db.session.add(new_user)
         db.session.commit()
 
-        return  make_response(jsonify(UserSchema().dump(new_user))), 201
+        return  make_response(jsonify(UserSchema().dump(new_user)), 201)
+
+
+api.add_resource(Home, "/", endpoint="/home")
+api.add_resource(Users, "/users", )
 
 if __name__ == "__main__":
     app.run(debug=True, port=5555)
-
-api.add_resource(Home, "/")
-api.add_resource(Users, "/users")
