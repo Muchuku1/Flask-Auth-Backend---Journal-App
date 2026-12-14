@@ -9,6 +9,8 @@ class User(db.Model):
     email = db.Column(db.String(50), unique=True)
     age = db.Column(db.Integer)
 
+    password_hash = db.Column(db.String, nullable=False)
+
     journals = db.relationship("Journal", back_populates="user", cascade = "all, delete-orphan")
 
 class Journal(db.Model):

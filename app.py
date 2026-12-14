@@ -4,6 +4,7 @@ from flask_migrate import Migrate
 from models import User, db, Journal
 from schemas import UserSchema, JournalSchema
 from flask_restful import Api, Resource
+from config import bcrypt
 
 app = Flask(__name__)
 
@@ -48,11 +49,14 @@ class Users(Resource):
     def post(self):
         data = request.get_json()
 
+        hashed_password = bcrypt.generate_password_hash(data["password"]).decode("utf-8")
+
         new_user = User(
-            first_name = data["first_name"],
-            last_name = data["last_name"],
-            email = data["email"],
-            age = data["age"]
+            first_name=data["first_name"],
+            last_name=data["last_name"],
+            email=data["email"],
+            age=data["age"],
+            password_hash=hashed_password,
         )
         db.session.add(new_user)
         db.session.commit()
@@ -72,19 +76,21 @@ class UserById(Resource):
 class Login(Resource):
     def post(self):
         data = request.get_json()
-
         email = data.get("email")
+        password = data.get("password")
+
+        if not email or not password:
+            return {"error": "Email and password are required"}, 400
 
         user = User.query.filter_by(email=email).first()
 
-        if not user:
-            return {"error": "No such user"}, 404
+        if not user or not bcrypt.check_password_hash(user.password_hash, password):
+            return {"error": "Invalid email or password"}, 401
 
         session.clear()
         session["user_id"] = user.id
 
-        return {"message":f"Welcome, {user.first_name}"}, 200
-
+        return {"message": f"Welcome, {user.first_name}"}, 200
 
 class Logout(Resource):
     def delete(self):
@@ -108,7 +114,11 @@ class Me(Resource):
 class Journals(Resource):
     def get(self):
         user_id = session.get("user_id")
+        user = User.query.filter_by(id=user_id).first()
 
+        if not user:
+            return {"error": "No such user"}, 404
+        
         user = User.query.filter_by(id=user_id).first()
         journals = user.journals
         if not journals:
@@ -153,6 +163,21 @@ class JournalById(Resource):
         db.session.commit()
 
         return JournalSchema().dump(journal), 200
+
+    
+    def delete(self, id):
+        journal = Journal.query.filter_by(id=id).first()
+
+        if not journal:
+            return {"error": "Journal not found"}, 404
+
+        if journal.user_id != session.get("user_id"):
+            return {"error": "Forbidden"}, 403
+
+        db.session.delete(journal)
+        db.session.commit()
+
+        return {"message": "Journal deleted"}, 200
 
 api.add_resource(Home, "/", endpoint="/")
 api.add_resource(Users, "/users", endpoint="users")
