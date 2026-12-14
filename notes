@@ -21,3 +21,6 @@ Checking if user is logged in
 
 Working on journal endpoints
 Tested get and post
+
+Added passsword column
+Remove the instance folder
