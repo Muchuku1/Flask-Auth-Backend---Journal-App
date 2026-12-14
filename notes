@@ -14,3 +14,6 @@ REMEMBER IN THE DB DIAGRAM WE PUT STUDENT_ID INSTEAD OF USER_ID
 Added sample data for users and journals
 Serialized data in schemas
 started working on resources
+
+User endpoints fixed
+Identity Access and Authorization

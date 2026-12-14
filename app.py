@@ -80,11 +80,25 @@ class Logout(Resource):
         return {"message": "Successfully logged out"}
 
 
+class Me(Resource):
+    def get(self):
+        user_id = session.get("user_id")
+
+        user = User.query.get(user_id)
+
+        if not user:
+            return {"error": "No such user"}, 404
+
+        return UserSchema().dump(user), 200
+
+
+
 api.add_resource(Home, "/", endpoint="/home")
 api.add_resource(Users, "/users", )
 api.add_resource(UserById, "/users/<int:id>")
 api.add_resource(Login, "/login")
 api.add_resource(Logout, "/logout")
+api.add_resource(Me, "/me")
 
 if __name__ == "__main__":
     app.run(debug=True, port=5555)
