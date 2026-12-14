@@ -1,4 +1,4 @@
-from flask import Flask, make_response,jsonify, 
+from flask import Flask, make_response,jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from models import User, db
@@ -14,11 +14,11 @@ migrate = Migrate(app, db)
 
 api = Api(app)
 
-@app.route("/")
-def home():
-    return {"message": "Welcome to API"}    
+class Home(Resource):
+    def get():
+        return make_response(jsonify({"message": "Welcome to API"}))
 
-@app.route("/users", methods = ["GET"])
+
 class Users(Resource):
     def get(self):
         users = User.query.all()
@@ -29,6 +29,22 @@ class Users(Resource):
         result = UserSchema(many=True).dump(users)
         return make_response(jsonify(result)), 200
 
+    def post(self):
+        data = request.get_json()
+
+        new_user = User(
+            first_name = data["first_name"],
+            last_name = data["last_name"],
+            email = data["email"],
+            age = data["age"]
+        )
+        db.session.add(new_user)
+        db.session.commit()
+
+        return  make_response(jsonify(UserSchema().dump(new_user))), 201
 
 if __name__ == "__main__":
     app.run(debug=True, port=5555)
+
+api.add_resource(Home, "/")
+api.add_resource(Users, "/users")
